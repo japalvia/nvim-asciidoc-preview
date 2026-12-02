@@ -19,11 +19,15 @@ exports.page = (_req, res) => {
     res.sendFile(path.join(__dirname, "../templates/stop.html"), options);
   } else if (data.preview.filepath) {
     // send AsciiDoc file converted to HTML
+    const version = data.preview.version; // the conversion blocks, so read it first
     res.send(
       asciidoc.convertAsciidocToHtml(
         data.config.asciidoc.converter,
         data.preview.filepath,
         data.config.cachedir,
+      ).replace(
+        '<script src="script.js">',
+        `<script>window.previewVersion = ${version};</script><script src="script.js">`,
       ),
     );
   } else {

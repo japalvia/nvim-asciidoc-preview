@@ -43,6 +43,11 @@ const preview = {
   // `{ first, last, bg, fg }`
   selection: null,
 
+  // Counts the reload notifications. A page knows the version it was rendered
+  // with, so a client that missed a notification (the page was reloading, the
+  // connection dropped) can detect it when subscribing.
+  version: 0,
+
   // Determines whether the preview is finished
   isFinished: false,
 };

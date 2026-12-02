@@ -140,6 +140,12 @@ exports.subscribe = (req, res) => {
   const newClient = { id: clientId, response: res };
   data.clients.push(newClient);
   res.write("you are subscribed\n");
+  // the page was rendered before the latest update, so it missed the notify
+  const pageVersion = parseInt(req.query.v);
+  if (!isNaN(pageVersion) && pageVersion != data.preview.version) {
+    const line = data.preview.line ? `;${data.preview.line}` : "";
+    res.write(`data: ${data.preview.position}${line}\n\n`);
+  }
   console.log(`Server: Client '${clientId}' registered`);
 
   // listen for client 'close' requests
@@ -168,6 +174,7 @@ exports.stop = (req, res) => {
 // send update notify to all clients (`<position>` or `<position>;<line>`)
 exports.notifyClientsToUpdate = () => {
   console.log("Server: Notify all clients to update");
+  data.preview.version++;
   const line = data.preview.line ? `;${data.preview.line}` : "";
   data.clients.forEach((client) =>
     client.response.write(`data: ${data.preview.position}${line}\n\n`),

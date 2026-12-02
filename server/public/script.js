@@ -133,7 +133,9 @@ function highlightSelection(sel) {
 }
 
 // subscribe on server
-const es = new EventSource("/api/actions/subscribe");
+const es = new EventSource(
+  `/api/actions/subscribe?v=${window.previewVersion ?? ""}`,
+);
 
 // receive server event for page reload
 es.onmessage = (e) => {
