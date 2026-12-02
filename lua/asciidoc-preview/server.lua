@@ -5,6 +5,26 @@ local commands = require('asciidoc-preview.config').commands
 ---@class asciidoc-preview.server
 local M = {}
 
+-- Commands run one after another. Concurrent curl processes can reach the
+-- server out of order, so a stale cursor line would overwrite a newer one.
+local queue = {}
+local running = false
+
+local function run_next()
+  local cmd = table.remove(queue, 1)
+  if not cmd then
+    running = false
+    return
+  end
+  running = true
+  vim.system({ 'sh', '-c', cmd }, {}, vim.schedule_wrap(run_next))
+end
+
+local function enqueue(cmd)
+  table.insert(queue, cmd)
+  if not running then run_next() end
+end
+
 ---Executes a command depending on whether the server is running or not.
 --
 -- NOTE: execute command with:
@@ -23,7 +43,7 @@ local M = {}
 local function exec_command(cmd, server_must_run)
   server_must_run = server_must_run or true
   if M.is_running() == server_must_run then
-    io.popen(cmd)
+    enqueue(cmd)
     -- os.execute(cmd)
     -- vim.system({ ... }, { detach = true }) -- needs separated arguments ('curl -s ...' -> { 'curl', '-s', ... })
   end
@@ -106,10 +126,10 @@ function M.send_selection(first_line, last_line, bg, fg)
   local body = vim.json.encode({
     selection = { first = first_line, last = last_line or first_line, bg = bg, fg = fg },
   })
-  vim.system({
-    'curl', '-s', '-X', 'PUT', config.server.url .. '/api/selection',
-    '-H', 'Content-Type: application/json', '-d', body,
-  }, { detach = true })
+  enqueue(
+    "curl -s -X PUT '" .. config.server.url .. "/api/selection' -H 'Content-Type: application/json' -d '"
+      .. body:gsub("'", "'\\''") .. "'"
+  )
 end
 
 ---Sends a notification to the server to initiate
