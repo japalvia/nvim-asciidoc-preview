@@ -39,6 +39,10 @@ const preview = {
   // The source line to scroll to (`0` - not set, use position)
   line: 0,
 
+  // The selected source lines to highlight (`null` - none)
+  // `{ first, last, bg, fg }`
+  selection: null,
+
   // Determines whether the preview is finished
   isFinished: false,
 };

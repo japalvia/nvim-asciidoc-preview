@@ -95,6 +95,23 @@ function M.send_file(filepath, position, line)
   exec_command(cmd)
 end
 
+---Sends the visual selection (a source line range) to the server, which
+---highlights the matching blocks in the preview. Runs asynchronously, because
+---it is called while moving the cursor. A `first_line` of `0` clears it.
+---@param first_line integer The first selected source line (`0`: no selection).
+---@param last_line? integer The last selected source line.
+---@param bg? string The background color (CSS) of the highlight.
+---@param fg? string The foreground color (CSS) of the highlight.
+function M.send_selection(first_line, last_line, bg, fg)
+  local body = vim.json.encode({
+    selection = { first = first_line, last = last_line or first_line, bg = bg, fg = fg },
+  })
+  vim.system({
+    'curl', '-s', '-X', 'PUT', config.server.url .. '/api/selection',
+    '-H', 'Content-Type: application/json', '-d', body,
+  }, { detach = true })
+end
+
 ---Sends a notification to the server to initiate
 ---a reload of the preview website.
 function M.send_page_notify() exec_command(commands.post_notify_page) end

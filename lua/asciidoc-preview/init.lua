@@ -6,6 +6,46 @@ local util = require('asciidoc-preview.util')
 ---@class asciidoc-preview
 local M = {}
 
+local VISUAL_MODES = { v = true, V = true, ['\22'] = true } -- `\22` is CTRL-V
+local SELECTION_DEBOUNCE_MS = 40
+local selection_timer = nil ---@type uv.uv_timer_t?
+local selection_last = '' -- The last sent selection (`''`: none), to skip duplicates.
+
+---Returns a CSS color (`#rrggbb`) of a highlight group attribute or `nil`.
+---@param attr 'bg'|'fg'
+local function visual_color(attr)
+  local hl = vim.api.nvim_get_hl(0, { name = 'Visual', link = false })
+  return hl[attr] and ('#%06x'):format(hl[attr]) or nil
+end
+
+---Sends the cursor line, or the lines of the visual selection, to the preview
+---to highlight them. Clears the highlight when leaving an AsciiDoc buffer.
+local function sync_selection()
+  if not util.is_asciidoc_buffer() then
+    if selection_last ~= '' then
+      selection_last = ''
+      server.send_selection(0)
+    end
+    return
+  end
+  local first, last = vim.fn.line('.'), vim.fn.line('.')
+  if VISUAL_MODES[vim.fn.mode()] then first = vim.fn.line('v') end
+  if first > last then first, last = last, first end
+  local bg, fg = visual_color('bg'), visual_color('fg')
+  local key = table.concat({ first, last, bg or '', fg or '' }, ':')
+  if key ~= selection_last then
+    selection_last = key
+    server.send_selection(first, last, bg, fg)
+  end
+end
+
+---Syncs the selection after a short pause, to not spawn a request per key.
+local function sync_selection_debounced()
+  selection_timer = selection_timer or vim.uv.new_timer()
+  selection_timer:stop()
+  selection_timer:start(SELECTION_DEBOUNCE_MS, 0, vim.schedule_wrap(sync_selection))
+end
+
 ---Adds the autocommand event handlers to stop or refresh the preview.
 -- - https://neovim.io/doc/user/autocmd.html#autocmd-events
 local function create_auto_commands()
@@ -28,6 +68,16 @@ local function create_auto_commands()
     end,
   })
 
+  -- Highlights the cursor line or visual selection in the preview.
+  -- NOTE: The `ModeChanged` pattern matches modes, not file names. It also
+  --       fires in other buffers, so `sync_selection` checks the buffer.
+  autocmd('CursorMoved', {
+    pattern = { '*.asc', '*.adoc', '*.asciidoc' },
+    group = my_augroup,
+    callback = sync_selection_debounced,
+  })
+  autocmd('ModeChanged', { pattern = '*:*', group = my_augroup, callback = sync_selection_debounced })
+
   -- Refreshes the preview when opening, saving or switching an AsciiDoc file.
   --
   -- NOTE: In some cases `BufEnter` does not fire, so we use also `WinEnter`
@@ -42,6 +92,7 @@ local function create_auto_commands()
     callback = function()
       require('asciidoc-preview').send_file_to_server()
       require('asciidoc-preview').notify_server()
+      sync_selection_debounced()
     end,
   })
 end
@@ -98,6 +149,7 @@ function M.start_server()
   M.create_user_commands_all()
 
   -- Starts the server.
+  selection_last = '' -- A new server knows no selection.
   server.start()
 
   -- Initializes the server and opens the preview in the web browser
@@ -106,6 +158,7 @@ function M.start_server()
     vim.g.tigion_asciidocPreview_isStarted = true
     server.send_options()
     M.send_file_to_server()
+    sync_selection_debounced()
     M.open_browser() -- v1: here, v2: opens with node.js server
   else
     notify.warn('Preview server failed to start.', { show_check_health = true })

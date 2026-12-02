@@ -51,6 +51,7 @@ exports.getPreview = (req, res) => {
       path: data.preview.filepath,
       position: data.preview.position,
       line: data.preview.line,
+      selection: data.preview.selection,
     },
   });
 };
@@ -96,6 +97,22 @@ exports.setPreview = (req, res) => {
     //res.send('No valid file')
     res.end();
   }
+};
+
+// receive selection (source line range), `first` 0 clears it
+exports.setSelection = (req, res) => {
+  const sel = (req.body && req.body.selection) || {};
+  const first = parseInt(sel.first) || 0;
+  const last = parseInt(sel.last) || first;
+  // only accept plain css colors, they end up in a style rule of the page
+  const color = (c) => (/^#[0-9a-fA-F]{3,8}$/.test(c) ? c : undefined);
+  const payload = first > 0
+    ? { first, last: Math.max(first, last), bg: color(sel.bg), fg: color(sel.fg) }
+    : null;
+  data.preview.selection = payload;
+  exports.notifyClientsOfSelection(payload);
+  res.status(204);
+  res.end();
 };
 
 // send hi message
@@ -162,6 +179,12 @@ exports.notifyClientsToScroll = () => {
   data.clients.forEach((client) =>
     client.response.write(`data: line:${data.preview.line}\n\n`),
   );
+};
+
+// send selection notify to all clients (`sel:<json>`, `sel:` clears)
+exports.notifyClientsOfSelection = (payload) => {
+  const msg = payload ? JSON.stringify(payload) : "";
+  data.clients.forEach((client) => client.response.write(`data: sel:${msg}\n\n`));
 };
 
 // send close notify to all clients

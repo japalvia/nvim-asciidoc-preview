@@ -28,6 +28,11 @@ router.get("/preview", apiController.getPreview);
 // set or update preview
 router.put("/preview", apiController.setPreview);
 
+// --- resource: selection ---
+
+// set or clear the highlighted selection
+router.put("/selection", apiController.setSelection);
+
 // --- resource: hi ---
 
 // hi
