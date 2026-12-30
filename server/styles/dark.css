@@ -1,0 +1,70 @@
+/* Dark theme applied on top of the default Asciidoctor stylesheet */
+:root { color-scheme: dark; }
+html, body { background: #1a1d21; color: #c9d1d9; }
+body.article, body { background: #1a1d21; }
+#header, #content, #footer { background: transparent; }
+h1, h2, h3, h4, h5, h6, #toctitle, .title,
+.sidebarblock > .content > .title, table.tableblock > caption,
+#header h1, .paragraph.lead > p, .lead > p { color: #e6edf3; }
+h1, h2, h3, #toctitle, .sidebarblock > .content > .title { color: #8ab4f8; }
+h2, .sect1 > h2, #toc.toc2 { border-color: #30363d; }
+p, li, dd, dt, td, th, .paragraph, .ulist, .olist, .dlist,
+.admonitionblock td.content, .exampleblock > .content, .quoteblock,
+.verseblock, .literalblock, .listingblock, .sidebarblock { color: #c9d1d9; }
+a, a:visited { color: #58a6ff; }
+a:hover, a:focus { color: #79c0ff; }
+strong, b, th, dt { color: #e6edf3; }
+hr, .sect1 + .sect1, #footer { border-color: #30363d; }
+#footer { background: #14171a; color: #8b949e; }
+#footer-text { color: #8b949e; }
+#toc, #toc.toc2 { background: #14171a; border-color: #30363d; }
+#toc a, #toc li { color: #9aa4ae; }
+#toc a:hover { color: #58a6ff; }
+code, kbd, .literalblock pre, .listingblock pre:not(.highlight),
+.listingblock pre[class="highlight"], .listingblock > .content > pre {
+  background: #0f1216; color: #d4d8dd; border-color: #30363d;
+}
+:not(pre):not([class^="L"]) > code { background: #262b31; color: #e6a85c; }
+pre, .literalblock pre, .listingblock pre { color: #d4d8dd; }
+kbd { border-color: #444c56; box-shadow: 0 1px 0 rgba(255,255,255,.1), 0 0 0 .1em #1a1d21 inset; }
+table.tableblock, table.tableblock > * > tr > *, table.frame-all,
+table.grid-all > * > tr > * { border-color: #30363d; }
+table.tableblock { background: transparent; }
+table thead, table tfoot, table thead tr th, table tfoot tr th,
+table tbody tr th, table tbody tr td { background: transparent; color: #c9d1d9; }
+table thead th, table tfoot th { background: #21262d; color: #e6edf3; }
+table.stripes-even > * > tr:nth-of-type(even),
+table.stripes-odd > * > tr:nth-of-type(odd),
+table.stripes-all > * > tr, table.stripes-hover > * > tr:hover {
+  background: #1f2328;
+}
+.admonitionblock > table td.icon, .admonitionblock > table td.content { border-color: #30363d; }
+.admonitionblock td.icon .title { color: #e6edf3; text-shadow: none; }
+.exampleblock > .content { background: #1f2328; border-color: #30363d; box-shadow: none; }
+.sidebarblock { background: #1f2328; border-color: #30363d; }
+.quoteblock, .verseblock { border-left-color: #444c56; color: #aab3bc; }
+.quoteblock blockquote, .quoteblock p { color: #aab3bc; }
+.quoteblock .attribution, .verseblock .attribution { color: #8b949e; }
+.quoteblock.abstract blockquote:before, .quoteblock blockquote:before { color: #444c56; }
+.imageblock img, .imageblock svg { background: #fff; }
+.imageblock .title, .listingblock > .title, .literalblock > .title,
+.exampleblock > .title, .tableblock > .title, .videoblock > .title { color: #9aa4ae; }
+.olist .olist > ol, .ulist ul, td.hdlist1 { color: #c9d1d9; }
+mark, .highlight-selection { color: #000; }
+::selection { background: #264f78; color: #fff; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #14171a; }
+::-webkit-scrollbar-thumb { background: #3a4048; border-radius: 6px; }
+
+/* Beat the id/child-combinator selectors of the default stylesheet */
+#header > h1:first-child, #header h1, h1 { color: #e6edf3 !important; }
+h2, h3, h4, h5, h6, #toctitle { color: #8ab4f8 !important; }
+.subheader, .admonitionblock td.content > .title, .audioblock > .title,
+.exampleblock > .title, .imageblock > .title, .listingblock > .title,
+.literalblock > .title, .stemblock > .title, .openblock > .title,
+.paragraph > .title, table.tableblock > .title, .verseblock > .title,
+.videoblock > .title, .dlist > .title, .olist > .title, .ulist > .title,
+.qlist > .title, .hdlist > .title, table.tableblock > caption,
+.sidebarblock > .content > .title { color: #9aa4ae !important; }
+#header .details, #header .details span, #header .author, #header .revnumber,
+#header .revdate { color: #8b949e !important; }

@@ -91,8 +91,12 @@ function M.stop() exec_command(commands.post_stop) end
 
 ---Sends the options to the server.
 function M.send_options()
-  local converter = config.options.server.converter
-  local json = '\'{ "options": { "converter": "' .. converter .. '" } }\''
+  local stylesheet = config.options.preview.stylesheet
+  if stylesheet ~= '' and stylesheet ~= 'dark' then stylesheet = vim.fn.expand(stylesheet) end
+  local body = vim.json.encode({
+    options = { converter = config.options.server.converter, stylesheet = stylesheet },
+  })
+  local json = "'" .. body:gsub("'", "'\\''") .. "'"
   local cmd = commands.put_options .. ' -H "Content-Type: application/json"' .. ' -d ' .. json
   exec_command(cmd)
 end

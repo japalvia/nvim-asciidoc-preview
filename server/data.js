@@ -19,6 +19,10 @@ const config = {
     // The converter for converting AsciiDoc to HTML
     // 'js' or 'cmd'
     converter: "js",
+
+    // Extra CSS injected into the preview page: "" (none), "dark" (bundled)
+    // or the path of a CSS file
+    stylesheet: "",
   },
   // Determines whether the web browser should be opened
   openBrowser: false,

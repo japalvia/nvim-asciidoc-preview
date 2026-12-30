@@ -21,6 +21,7 @@ exports.getOptions = (req, res) => {
   console.log("API: Sending json file");
   res.json({
     converter: data.config.asciidoc.converter,
+    stylesheet: data.config.asciidoc.stylesheet,
   });
 };
 
@@ -28,6 +29,10 @@ exports.getOptions = (req, res) => {
 exports.setOptions = (req, res) => {
   // get received data
   const newConverter = req.body.options.converter;
+  const newStylesheet = req.body.options.stylesheet;
+  if (typeof newStylesheet === "string") {
+    data.config.asciidoc.stylesheet = newStylesheet;
+  }
 
   // check the given newConverter
   if (helper.isValidConverter(newConverter)) {

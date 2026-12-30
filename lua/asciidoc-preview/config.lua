@@ -21,6 +21,7 @@ M.REFRESHES = { SAVE = 'save' } -- Preview refresh events
 ---@field notify? notifies
 ---@field position? positions
 ---@field refresh? refreshes
+---@field stylesheet? string
 
 ---@class asciidoc-preview.Config
 ---@field server? asciidoc-preview.ConfigServer
@@ -60,6 +61,12 @@ local defaults = {
     -- `save` - Only when file is saved
     -- `live` - On content change -- TODO: not yet implemented (limit requests per time)
     refresh = 'save', ---@type refreshes
+
+    -- Extra CSS applied on top of the default Asciidoctor stylesheet.
+    -- ''      - None
+    -- 'dark'  - Bundled dark theme
+    -- <path>  - Path of a custom CSS file
+    stylesheet = '', ---@type string
   },
 }
 
